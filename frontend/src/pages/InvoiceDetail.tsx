@@ -4,6 +4,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { InvoiceForm } from "../components/invoice/InvoiceForm";
+import { getApiUrl } from "../services/api";
 
 export function InvoiceDetail() {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ export function InvoiceDetail() {
     queryKey: ["invoice", id],
     queryFn: async () => {
       if (!id) throw new Error("Invoice id is required");
-      const res = await fetch(`/api/invoices/${id}`);
+      const res = await fetch(getApiUrl(`/api/invoices/${id}`));
       if (!res.ok) throw new Error("Failed to load invoice");
       return res.json();
     },

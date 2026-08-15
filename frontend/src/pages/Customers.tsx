@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getApiUrl } from "../services/api";
 
 type CustomerItem = {
   id: string;
@@ -93,7 +94,7 @@ export function Customers() {
     setLoading(true);
     setErrorMessage(null);
     try {
-      const res = await fetch("/api/customers");
+      const res = await fetch(getApiUrl("/api/customers"));
       if (!res.ok) {
         throw new Error("Failed to load customer records.");
       }
@@ -236,7 +237,7 @@ export function Customers() {
     if (!deletingCustomer) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/customers/${deletingCustomer.id}`, {
+      const res = await fetch(getApiUrl(`/api/customers/${deletingCustomer.id}`), {
         method: "DELETE",
       });
 

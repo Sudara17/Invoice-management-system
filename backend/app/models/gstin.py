@@ -23,7 +23,7 @@ class GSTIN(Base, TimestampMixin, AuditMixin):
     gstin: Mapped[str] = mapped_column(String(32), unique=True, nullable=False, index=True)
     display_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     registration_type: Mapped[GSTINRegistrationType] = mapped_column(
-        Enum(GSTINRegistrationType, name="gstin_registration_type"), nullable=False, server_default=GSTINRegistrationType.REGULAR.value
+        Enum(GSTINRegistrationType, name="gstin_registration_type", values_callable=lambda obj: [e.value for e in obj]), nullable=False, server_default=GSTINRegistrationType.REGULAR.value
     )
     is_default: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     cin_number: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)

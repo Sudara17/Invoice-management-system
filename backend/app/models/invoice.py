@@ -47,7 +47,7 @@ class Invoice(Base, TimestampMixin, AuditMixin):
     total_tax: Mapped[Optional[Numeric]] = mapped_column(Numeric(18, 2), nullable=True)
     round_off: Mapped[Optional[Numeric]] = mapped_column(Numeric(18, 2), nullable=True)
     grand_total: Mapped[Optional[Numeric]] = mapped_column(Numeric(18, 2), nullable=True)
-    status: Mapped[InvoiceStatus] = mapped_column(Enum(InvoiceStatus, name="invoice_status"), nullable=False, server_default=InvoiceStatus.DRAFT.name)
+    status: Mapped[InvoiceStatus] = mapped_column(Enum(InvoiceStatus, name="invoice_status", values_callable=lambda obj: [e.value for e in obj]), nullable=False, server_default=InvoiceStatus.DRAFT.value)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     terms: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     position_title: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)

@@ -17,7 +17,7 @@ class User(Base, TimestampMixin, AuditMixin):
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(512), nullable=False)
-    role: Mapped[UserRole] = mapped_column(Enum(UserRole, name="user_role"), nullable=False, server_default=UserRole.STAFF.value)
+    role: Mapped[UserRole] = mapped_column(Enum(UserRole, name="user_role", values_callable=lambda obj: [e.value for e in obj]), nullable=False, server_default=UserRole.STAFF.value)
     phone: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
 
     __table_args__ = (

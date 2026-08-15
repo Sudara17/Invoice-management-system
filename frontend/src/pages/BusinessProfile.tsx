@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { getApiUrl } from "../services/api";
 
 type GSTIN = {
   id: string;
@@ -56,7 +57,7 @@ export function BusinessProfile() {
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch("/api/profile-gstin/profile");
+      const res = await fetch(getApiUrl("/api/profile-gstin/profile"));
       if (!res.ok) throw new Error("Failed to load profile");
       const data = await res.json();
       setProfile({
@@ -89,7 +90,7 @@ export function BusinessProfile() {
     setProfileSaving(true);
     setErrorMessage(null);
     try {
-      const res = await fetch("/api/profile-gstin/profile", {
+      const res = await fetch(getApiUrl("/api/profile-gstin/profile"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profileFormData),
@@ -147,7 +148,7 @@ export function BusinessProfile() {
     setGstinSaving(true);
     try {
       if (addingGstin) {
-        const res = await fetch("/api/profile-gstin/gstins", {
+        const res = await fetch(getApiUrl("/api/profile-gstin/gstins"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(gstinFormData),
@@ -157,7 +158,7 @@ export function BusinessProfile() {
            throw new Error(errData.detail || "Failed to add GSTIN.");
         }
       } else if (editingGstinId) {
-        const res = await fetch(`/api/profile-gstin/gstins/${editingGstinId}`, {
+        const res = await fetch(getApiUrl(`/api/profile-gstin/gstins/${editingGstinId}`), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(gstinFormData),
@@ -183,7 +184,7 @@ export function BusinessProfile() {
     if (!deletingGstin) return;
     setIsDeleting(true);
     try {
-      const res = await fetch(`/api/profile-gstin/gstins/${deletingGstin.id}`, {
+      const res = await fetch(getApiUrl(`/api/profile-gstin/gstins/${deletingGstin.id}`), {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to delete GSTIN.");

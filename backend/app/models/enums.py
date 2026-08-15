@@ -21,3 +21,5 @@ class InvoiceStatus(str, enum.Enum):
     PAID = "paid"
     CANCELLED = "cancelled"
     SENT = "sent"
+    OVERDUE = "overdue"
+    PARTIALLY_PAID = "partially_paid"

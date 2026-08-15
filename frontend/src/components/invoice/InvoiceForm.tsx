@@ -12,6 +12,7 @@ import { ColorPicker } from "../ui/ColorPicker";
 import { FileUpload } from "../ui/FileUpload";
 import html2pdf from "html2pdf.js";
 import { InvoiceDocument } from "./InvoiceDocument";
+import { getApiUrl } from "../../services/api";
 
 const ItemRowSchema = z.object({
   item_id: z.string().nullable().optional(),
@@ -136,11 +137,11 @@ export function InvoiceForm({ mode = "create", initialData, onSaveSuccess }: { m
   );
 
   useEffect(() => {
-    fetch("/api/gstins").then((r) => r.json()).then(setGstins).catch(() => setGstins([]));
-    fetch("/api/invoice-settings").then((r) => r.json()).then((s) => { setSettings(s); if (mode === "create" && s?.default_notes) setValue("notes", s.default_notes); }).catch(() => {});
+    fetch(getApiUrl("/api/gstins")).then((r) => r.json()).then(setGstins).catch(() => setGstins([]));
+    fetch(getApiUrl("/api/invoice-settings")).then((r) => r.json()).then((s) => { setSettings(s); if (mode === "create" && s?.default_notes) setValue("notes", s.default_notes); }).catch(() => {});
     
     if (mode === "create") {
-      fetch("/api/business-profile/default").then((r) => r.json()).then((bp) => { 
+      fetch(getApiUrl("/api/business-profile/default")).then((r) => r.json()).then((bp) => {
         if (bp?.id) { 
           setValue("business_profile_id", bp.id); 
           setBusinessProfile(bp); 
@@ -156,7 +157,7 @@ export function InvoiceForm({ mode = "create", initialData, onSaveSuccess }: { m
           if (bp.cin_number) setValue("cin_number", bp.cin_number); 
         } 
       }).catch(() => {});
-      fetch("/api/invoices/next-number").then((r) => r.json()).then((data) => { if (data?.invoice_number) setValue("invoice_number", data.invoice_number); }).catch(() => {});
+      fetch(getApiUrl("/api/invoices/next-number")).then((r) => r.json()).then((data) => { if (data?.invoice_number) setValue("invoice_number", data.invoice_number); }).catch(() => {});
     }
   }, [setValue, mode]);
 
@@ -272,7 +273,7 @@ export function InvoiceForm({ mode = "create", initialData, onSaveSuccess }: { m
       payload.billing_zip_code = values.billing_pincode;
       payload.shipping_zip_code = values.shipping_pincode;
 
-      const url = mode === "create" ? "/api/invoices" : `/api/invoices/${initialData.id}`;
+      const url = mode === "create" ? getApiUrl("/api/invoices") : getApiUrl(`/api/invoices/${initialData.id}`);
       const method = mode === "create" ? "POST" : "PUT";
       
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -285,7 +286,7 @@ export function InvoiceForm({ mode = "create", initialData, onSaveSuccess }: { m
       
       if (mode === "edit" && values.strip_color) {
         // save branding
-        await fetch(`/api/invoices/${initialData.id}/branding`, {
+        await fetch(getApiUrl(`/api/invoices/${initialData.id}/branding`), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ strip_color: values.strip_color })
@@ -443,7 +444,7 @@ export function InvoiceForm({ mode = "create", initialData, onSaveSuccess }: { m
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch(`/api/invoices/${initialData.id}/logo`, { method: "POST", body: formData });
+      const res = await fetch(getApiUrl(`/api/invoices/${initialData.id}/logo`), { method: "POST", body: formData });
       if (!res.ok) throw new Error("Upload failed");
       showToast("Logo uploaded", "success");
       if (onSaveSuccess) onSaveSuccess();
@@ -471,7 +472,7 @@ export function InvoiceForm({ mode = "create", initialData, onSaveSuccess }: { m
                       field.onChange(e);
                       const v = e.target.value;
                       if (v) {
-                        fetch(`/api/gstins/${v}`).then(r=>r.json()).then((data)=>{
+                        fetch(getApiUrl(`/api/gstins/${v}`)).then(r=>r.json()).then((data)=>{
                           if (data?.business_profile) {
                             setBusinessProfile(data.business_profile);
                             if (data.business_profile.cin_number) setValue("cin_number", data.business_profile.cin_number);
@@ -523,7 +524,7 @@ export function InvoiceForm({ mode = "create", initialData, onSaveSuccess }: { m
                 {mode === "create" ? (
                   <Controller control={control} name="customer_id" render={({ field }) => (
                     <div className="relative">
-                      <input placeholder="Search Customer.." className="w-full text-sm border-b border-border bg-transparent py-1 outline-none" onChange={(e) => { field.onChange(e); fetch(`/api/customers/search?query=${encodeURIComponent(e.target.value)}`).then(r=>r.json()).then(setCustomers); }} />
+                      <input placeholder="Search Customer.." className="w-full text-sm border-b border-border bg-transparent py-1 outline-none" onChange={(e) => { field.onChange(e); fetch(getApiUrl(`/api/customers/search?query=${encodeURIComponent(e.target.value)}`)).then(r=>r.json()).then(setCustomers); }} />
                       {customers && customers.length > 0 && (
                         <div className="absolute z-50 mt-1 w-full rounded-md border border-border bg-white shadow-md max-h-60 overflow-y-auto">
                           {customers.map(c => (
@@ -665,7 +666,7 @@ export function InvoiceForm({ mode = "create", initialData, onSaveSuccess }: { m
                       <td className="py-1 px-2 relative">
                         <Controller control={control} name={`items.${idx}.description` as any} render={({ field }) => (
                           <div className="relative">
-                            <input placeholder="Search..." {...field} className="w-full bg-transparent border-none outline-none py-1 text-xs" onChange={(e)=>{ field.onChange(e); const q = e.target.value; if (q && q.length>=2) { fetch(`/api/items/search?query=${encodeURIComponent(q)}`).then(r=>r.json()).then((res)=> setItemSuggestions(prev => ({ ...prev, [idx]: res }))); } }} />
+                            <input placeholder="Search..." {...field} className="w-full bg-transparent border-none outline-none py-1 text-xs" onChange={(e)=>{ field.onChange(e); const q = e.target.value; if (q && q.length>=2) { fetch(getApiUrl(`/api/items/search?query=${encodeURIComponent(q)}`)).then(r=>r.json()).then((res)=> setItemSuggestions(prev => ({ ...prev, [idx]: res }))); } }} />
                             {itemSuggestions[idx] && itemSuggestions[idx].length>0 && (
                               <div className="absolute z-50 mt-1 w-full rounded-sm border border-border bg-white shadow-md">
                                 {itemSuggestions[idx].map((it:any)=>(

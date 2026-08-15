@@ -8,6 +8,7 @@ import { Button } from "../components/ui/Button";
 import { Toast } from "../components/ui/Toast";
 import { FileUpload } from "../components/ui/FileUpload";
 import { ColorPicker } from "../components/ui/ColorPicker";
+import { getApiUrl, getAssetUrl } from "../services/api";
 
 const CINSchema = z.object({
   gstin_id: z.string().min(1, "GSTIN must be selected"),
@@ -69,7 +70,7 @@ export function InvoiceSettings() {
   const [logoUploading, setLogoUploading] = useState(false);
 
   useEffect(() => {
-    fetch("/api/gstins")
+    fetch(getApiUrl("/api/gstins"))
       .then((r) => r.json())
       .then(setGstins)
       .catch(() => setGstins([]));
@@ -83,7 +84,7 @@ export function InvoiceSettings() {
   // CIN Submission
   const onCINSubmit = async (values: z.infer<typeof CINSchema>) => {
     try {
-      const res = await fetch(`/api/invoice-settings/cin/${values.gstin_id}`, {
+      const res = await fetch(getApiUrl(`/api/invoice-settings/cin/${values.gstin_id}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cin_number: values.cin_number }),
@@ -103,7 +104,7 @@ export function InvoiceSettings() {
   // Bank Details Submission
   const onBankSubmit = async (values: z.infer<typeof BankDetailsSchema>) => {
     try {
-      const res = await fetch(`/api/invoice-settings/bank-details/${values.gstin_id}`, {
+      const res = await fetch(getApiUrl(`/api/invoice-settings/bank-details/${values.gstin_id}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -130,7 +131,7 @@ export function InvoiceSettings() {
   // Branding Submission
   const onBrandingSubmit = async (values: z.infer<typeof BrandingSchema>) => {
     try {
-      const res = await fetch(`/api/invoice-settings/branding/${values.gstin_id}`, {
+      const res = await fetch(getApiUrl(`/api/invoice-settings/branding/${values.gstin_id}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ strip_color: values.strip_color, logo_path: values.logo_path }),
@@ -158,7 +159,7 @@ export function InvoiceSettings() {
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch(`/api/invoice-settings/logo/${gstinId}`, {
+      const res = await fetch(getApiUrl(`/api/invoice-settings/logo/${gstinId}`), {
         method: "POST",
         body: formData,
       });
@@ -198,7 +199,7 @@ export function InvoiceSettings() {
                       field.onChange(e);
                       const val = e.target.value;
                       if (val) {
-                        fetch(`/api/invoice-settings/cin/${val}`)
+                        fetch(getApiUrl(`/api/invoice-settings/cin/${val}`))
                           .then((r) => r.json())
                           .then((data) => {
                             if (data && data.cin_number) cinForm.setValue("cin_number", data.cin_number);
@@ -258,7 +259,7 @@ export function InvoiceSettings() {
                       field.onChange(e);
                       const val = e.target.value;
                       if (val) {
-                        fetch(`/api/invoice-settings/bank-details/${val}`)
+                        fetch(getApiUrl(`/api/invoice-settings/bank-details/${val}`))
                           .then((r) => r.json())
                           .then((data) => {
                             if (data && data.account_number) {
@@ -417,7 +418,7 @@ export function InvoiceSettings() {
                       field.onChange(e);
                       const val = e.target.value;
                       if (val) {
-                        fetch(`/api/invoice-settings/branding/${val}`)
+                        fetch(getApiUrl(`/api/invoice-settings/branding/${val}`))
                           .then((r) => r.json())
                           .then((data) => {
                             if (data) {
@@ -451,7 +452,7 @@ export function InvoiceSettings() {
                   name="logo_path"
                   render={({ field }) => (
                     <div className="flex flex-col gap-2">
-                        {field.value && <img src={field.value} alt="Logo Preview" className="h-16 object-contain self-start" />}
+                        {field.value && <img src={getAssetUrl(field.value)} alt="Logo Preview" className="h-16 object-contain self-start" />}
                         <FileUpload label={logoUploading ? "Uploading..." : "Upload Logo"} onChange={handleLogoUpload} />
                     </div>
                   )}

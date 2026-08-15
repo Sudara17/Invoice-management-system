@@ -1,12 +1,15 @@
 import { format } from "date-fns";
 import { formatCurrency } from "../../services/currencyFormatter";
 
+import { getAssetUrl } from "../../services/api";
+
 interface InvoiceDocumentProps {
   invoice: any;
 }
 
 export function InvoiceDocument({ invoice }: InvoiceDocumentProps) {
-  const logo = invoice?.branding?.logo_path || invoice?.gstin?.logo_path || invoice?.business_profile?.logo_path;
+  const rawLogo = invoice?.branding?.logo_path || invoice?.gstin?.logo_path || invoice?.business_profile?.logo_path;
+  const logo = getAssetUrl(rawLogo);
   const stripColor = invoice?.branding?.strip_color || "#0f172a";
   const company = invoice?.business_profile;
   const customer = invoice?.customer;

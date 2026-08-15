@@ -11,6 +11,7 @@ import { Badge } from "../components/ui/Badge";
 import { ConfirmDeleteModal } from "../components/ui/ConfirmDeleteModal";
 import { EmptyState } from "../components/ui/EmptyState";
 import { LoadingSkeleton } from "../components/ui/LoadingSkeleton";
+import { getApiUrl } from "../services/api";
 
 type InvoiceRow = {
   id: string;
@@ -25,7 +26,7 @@ type InvoiceRow = {
 };
 
 async function fetchInvoices(params: URLSearchParams) {
-  const res = await fetch(`/api/invoices?${params.toString()}`);
+  const res = await fetch(getApiUrl(`/api/invoices?${params.toString()}`));
   if (!res.ok) throw new Error("Failed to fetch invoices");
   return res.json();
 }
@@ -101,7 +102,7 @@ export function Invoices() {
 
   async function confirmDelete() {
     if (!deleteId) return;
-    await fetch(`/api/invoices/${deleteId}`, { method: "DELETE" });
+    await fetch(getApiUrl(`/api/invoices/${deleteId}`), { method: "DELETE" });
     setConfirmOpen(false);
     setDeleteId(null);
     refetch();

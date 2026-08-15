@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { PageHeader } from "../components/ui/PageHeader";
+import { getApiUrl } from "../services/api";
 
 type Item = {
   id: string;
@@ -46,7 +47,7 @@ export function Items() {
     setLoading(true);
     setErrorMessage(null);
     try {
-      const res = await fetch("/api/items");
+      const res = await fetch(getApiUrl("/api/items"));
       if (!res.ok) {
         throw new Error("Failed to load item records.");
       }
@@ -168,7 +169,7 @@ export function Items() {
     if (!deletingItem) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/items/${deletingItem.id}`, {
+      const res = await fetch(getApiUrl(`/api/items/${deletingItem.id}`), {
         method: "DELETE",
       });
 
