@@ -1,0 +1,7 @@
+Alembic migration environment for Invoice Management System.
+
+Use the `DATABASE_URL` set in `backend/.env`.
+
+Example:
+  alembic revision --autogenerate -m "create tables"
+  alembic upgrade head
